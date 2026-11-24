@@ -87,7 +87,7 @@ class AuthController extends Controller
         }
 
     /* -------------------------------------------------------------------------
-     * POST /api/register
+     * (ROLE USER) POST /api/register
      * Creates a new user (role always 'user'; admins are created by seeders).
      * Auto-logs-in the brand new account so the UI lands on the dashboard.
      * ---------------------------------------------------------------------- */
