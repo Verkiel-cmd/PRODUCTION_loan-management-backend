@@ -54,6 +54,11 @@ Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->midd
 Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:6,1');
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:6,1');
 
+
+Route::get('/csrf-token', function (\Illuminate\Http\Request $request) {
+    return response()->json(['csrf_token' => $request->session()->token()]);
+})->middleware('throttle:60,1');
+
 // ---- Authenticated routes (401 for guests) ----------------------------------
 Route::middleware('auth')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index']);

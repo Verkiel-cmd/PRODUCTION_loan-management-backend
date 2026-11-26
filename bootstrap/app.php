@@ -4,6 +4,9 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,7 +28,15 @@ return Application::configure(basePath: dirname(__DIR__))
          * throw "Session store not set on request". This boots the session for
          * every /api/* route so the cookie flow works end-to-end.
          */
-        $middleware->appendToGroup('api', \Illuminate\Session\Middleware\StartSession::class);
+
+        $middleware->prependToGroup('api', EncryptCookies::class);
+
+
+        $middleware->appendToGroup('api', [
+        StartSession::class,
+        PreventRequestForgery::class,
+    ]);
+
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
