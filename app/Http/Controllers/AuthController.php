@@ -107,6 +107,7 @@ class AuthController extends Controller
         ]);
 
         Auth::login($user);
+        $user->sendEmailVerificationNotification();
 
         return response()->json(['user' => $user], 201);
     }
@@ -160,8 +161,15 @@ class AuthController extends Controller
     public function forgotPassword(Request $request)
     {
         $request->validate(['email' => ['required', 'email']]);
+
+        $status = Password::sendResetLink($request->only('email'));
+
+        $message = $status === Password::RESET_LINK_SENT
+        ? __($status)
+        : 'if this email registered, a reset link has been sent to it';
+
         // TODO: store OTP in a password_otps table + email it to the user.
-        return response()->json(['success' => true]);
+        return response()->json(['success' => true, 'message' => $message]);
     }
 
     /* -------------------------------------------------------------------------
@@ -186,8 +194,85 @@ class AuthController extends Controller
     public function resetPassword(Request $request)
     {
         $request->validate([
+            'token'    => ['required'],
             'email'    => ['required', 'email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+
+            function (User $user, string $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password)
+                ])->setRememberToken(Str::random(60));
+
+                $user->save();
+            }
+        );
+
+        return response()->json([
+            'success' => $status === Password::PASSWORD_RESET,
+            'message' => __($status),
+        ], $status === Password::PASSWORD_RESET ? 200 : 422);
+    }
+
+
+    public function sendVerificationNotification(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user->hasVerifiedEmail()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Email already verified.',
+            ]);
+        }
+
+        $user->sendEmailVerificationNotification();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Verification link sent.',
+        ]);
+    }
+
+    public function verifyEmail(Request $request, string $id, string $hash)
+    {
+        $expires   = (int) $request->query('expires', 0);
+        $signature = (string) $request->query('signature', '');
+
+        $url = rtrim((string) config('links.frontend_url'), '/').'/verify-email?'.http_build_query([
+            'id'      => $id,
+            'hash'    => $hash,
+            'expires' => $expires,
+        ]);
+
+        $expected = hash_hmac('sha256', $url, app('encrypter')->getKey());
+
+        if (! hash_equals($expected, $signature) || $expires < time()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or expired verification link.',
+            ], 403);
+        }
+
+        $user = User::findOrFail($id);
+
+        if (! hash_equals(sha1($user->getEmailForVerification()), $hash)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid verification link.',
+            ], 403);
+        }
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Email verified successfully.',
         ]);
 
         $user = User::where('email', $request->email)->first();
@@ -196,5 +281,5 @@ class AuthController extends Controller
         }
 
         return response()->json(['success' => true]);
-    }
+        }
 }

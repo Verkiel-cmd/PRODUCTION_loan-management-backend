@@ -55,6 +55,10 @@ Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('th
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:6,1');
 
 
+Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
+    ->middleware('throttle:6,1')
+    ->name('verification.verify');
+
 Route::get('/csrf-token', function (\Illuminate\Http\Request $request) {
     return response()->json(['csrf_token' => $request->session()->token()]);
 })->middleware('throttle:60,1');
@@ -67,6 +71,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/notifications/{id}', [NotificationController::class, 'destroy']);
     Route::get('/user', [AuthController::class, 'user']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/email/verification-notification', [AuthController::class, 'sendVerificationNotification'])
+        ->middleware('throttle:6,1');
 
     // Dashboard stats FIRST (see ORDERING NOTE above).
     Route::get('/loans/stats', [LoanController::class, 'stats']);
