@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\RateLimiter;
@@ -31,15 +32,11 @@ class AppServiceProvider extends ServiceProvider
        Limit::perMinute(3)->by($r->ip())
     );
 
-    Password::createTokenUsing(function (User $user, string $token): string
-     {
-
      ResetPassword::createUrlUsing(function ($user, string $token): string {
             return rtrim((string) config('links.frontend_url'), '/')
                 .'/reset-password?token='.urlencode($token)
                 .'&email='.urlencode($user->getEmailForPasswordReset());
         });
-    });
 
     try {
         $databaseName = env('DB_DATABASE', 'loan_management');

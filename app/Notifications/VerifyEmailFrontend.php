@@ -2,7 +2,7 @@
 
 namespace App\Notifications;
 
-use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Auth\Notifications\VerifyEmail;
 
 class VerifyEmailFrontend extends VerifyEmail
 
@@ -15,13 +15,12 @@ class VerifyEmailFrontend extends VerifyEmail
 
         $frontend = rtrim((string) config('links.frontend_url'), '/');
 
-        $url = $frontend. '/verify-email?' .http_build_query([
-            'id' => $notifiable->getKey(),
-            'hash' => sha1($notifiable->getEmailForVerification()),
-            'expires' => $expires,
-            'signature' => $this->createSignature($notifiable, $expires),
-        ]);
+        $url = $frontend.'/verify-email?'.http_build_query([
+                    'id'      => $notifiable->getKey(),
+                    'hash'    => sha1($notifiable->getEmailForVerification()),
+                    'expires' => $expires,
+                ]);
 
-        return $url.'$signature='.hash_hmac('sha256', $url, app('encrypter')->getKey());
-    }
-}
+                return $url.'&signature='.hash_hmac('sha256', $url, app('encrypter')->getKey());
+            }
+        }

@@ -103,7 +103,7 @@ class PasswordResetAndVerificationTest extends TestCase
 
     public function test_tampered_verification_link_is_rejected(): void
     {
-        $user = User::factory()->create(['email' => 'dave@mail.com']);
+        $user = User::factory()->unverified()->create(['email' => 'dave@mail.com']);
         $hash = sha1($user->email);
         $query = http_build_query([
             'id'      => $user->id,
@@ -118,8 +118,9 @@ class PasswordResetAndVerificationTest extends TestCase
     }
 
     public function test_resend_verification_requires_a_session(): void
+    
     {
-        $user = User::factory()->create(['email' => 'erin@mail.com']);
+        $user = User::factory()->unverified()->create(['email' => 'erin@mail.com']);
 
         $this->getJson('/api/email/verification-notification')->assertStatus(401);
 
