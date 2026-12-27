@@ -60,7 +60,49 @@ The **licensor** is the individual or entity offering these terms, and the **sof
 
 **Use** means anything you do with the software requiring one of your licenses.
 
+# Loan Management System — Backend
 
+## Table of Contents
+1. Overview
+2. Usage & Scope
+3. What It Does
+4. Architecture
+5. Technology Stack
+6. Deployment & Verification
+7. Related Repositories
+8. Maintainer
+9. License
+
+## 1. Overview
+Laravel / PHP backend service supporting lending workflows, verification, and API endpoints.
+
+## 2. Usage & Scope
+Source-available portfolio/demonstration repository under PolyForm Strict License 1.0.0 (`LICENSE.md`). Non-commercial use only; no unauthorized redistribution or derivatives.
+
+## 3. What It Does
+- Handles lending domain routes, database migrations, and verification/mail flows.
+- Supports containerized deployment and automated test runs.
+
+## 4. Architecture
+- Application Layer: Laravel structure (`app/`, `routes/`, `config/`, `bootstrap/`, `database/`, `artisan`).
+- Container & Tests: `Dockerfile`, `.dockerignore`, `phpunit.xml`, `tests/`, GitHub Actions.
+
+## 5. Technology Stack
+- Backend: PHP, Laravel, Composer
+- Testing & Ops: PHPUnit, Docker, GitHub Actions
+- Note: Repo also contains `package.json` / `vite.config.js` asset files; clarify frontend build ownership.
+
+## 6. Deployment & Verification
+- Local check: install PHP/Composer dependencies, configure `.env` and DB/cert/mail settings, and run `php artisan test` / PHPUnit.
+
+## 7. Related Repositories
+- `PRODUCTION_loan-management-frontend` — React + Vite client deployed on Netlify.
+
+## 8. Maintainer
+Verkiel-cmd — https://github.com/Verkiel-cmd
+
+## 9. License
+PolyForm Strict License 1.0.0 (see `LICENSE.md`).
 
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
