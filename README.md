@@ -89,6 +89,7 @@ Source-available portfolio/demonstration repository under PolyForm Strict Licens
 
 ## 5. Technology Stack
 - Backend: PHP, Laravel, Composer
+- Database: MySQL - migration from (Aiven —> TiDB)
 - Testing & Ops: PHPUnit, Docker, GitHub Actions
 - Note: Repo also contains `package.json` / `vite.config.js` asset files; clarify frontend build ownership.
 
